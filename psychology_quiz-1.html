@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Umumiy Psixologiya Testi — Maxmudova Madina</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:#1A0530;--deep:#2E0B52;--core:#7C3AED;--mid:#A855F7;--soft:#D8B4FE;
+    --pale:#F3E8FF;--cream:#FDF8FF;--correct:#34D399;--wrong:#FB7185;--warn:#FBBF24;
+    --border:rgba(168,85,247,.22);--glass:rgba(124,58,237,.08);
+  }
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:'DM Sans',sans-serif;background:var(--ink);color:var(--cream);min-height:100vh;overflow-x:hidden}
+
+  .bg-layer{position:fixed;inset:0;pointer-events:none;z-index:0}
+  .bg-layer svg{position:absolute;inset:0;width:100%;height:100%}
+  .grain{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.028;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size:180px 180px}
+
+  .wrap{position:relative;z-index:2;max-width:760px;margin:0 auto;padding:40px 24px 100px}
+
+  /* HEADER */
+  .hdr{text-align:center;margin-bottom:36px;animation:slideD .7s ease both}
+  .hdr-chip{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:2.5px;
+    text-transform:uppercase;color:var(--soft);border:1px solid var(--border);padding:7px 20px;border-radius:100px;
+    background:rgba(168,85,247,.1);margin-bottom:16px}
+  .hdr-chip span{width:6px;height:6px;border-radius:50%;background:var(--mid);display:inline-block;animation:blink 2s ease infinite}
+  h1{font-family:'DM Serif Display',serif;font-size:clamp(2.2rem,6vw,3.6rem);line-height:1.08;
+    background:linear-gradient(150deg,#fff 10%,var(--soft) 55%,var(--mid) 100%);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:10px}
+  .hdr-sub{color:rgba(243,232,255,.5);font-size:.9rem;line-height:1.6}
+
+  .author-badge{display:inline-flex;align-items:center;gap:10px;margin-top:16px;
+    background:rgba(168,85,247,.12);border:1px solid var(--border);border-radius:14px;
+    padding:10px 20px;cursor:pointer;transition:background .2s}
+  .author-badge:hover{background:rgba(168,85,247,.2)}
+  .author-badge .av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--core),var(--mid));
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff;flex-shrink:0}
+  .author-badge .inf{text-align:left}
+  .author-badge .aname{font-weight:700;font-size:.9rem;color:var(--soft)}
+  .author-badge .arole{font-size:.72rem;color:rgba(243,232,255,.4);letter-spacing:.5px}
+
+  /* PROGRESS */
+  .prog-wrap{margin-bottom:26px}
+  .prog-track{height:5px;background:rgba(168,85,247,.15);border-radius:100px;overflow:hidden;margin-bottom:10px}
+  .prog-fill{height:100%;background:linear-gradient(90deg,var(--core),var(--soft));border-radius:100px;
+    transition:width .55s cubic-bezier(.4,0,.2,1);box-shadow:0 0 16px rgba(168,85,247,.6)}
+  .prog-info{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;color:var(--soft)}
+
+  /* TIMER */
+  .timer-wrap{display:flex;align-items:center;gap:7px}
+  .timer-ring{position:relative;width:40px;height:40px;flex-shrink:0}
+  .timer-ring svg{transform:rotate(-90deg);width:100%;height:100%}
+  .timer-ring .bg-c{fill:none;stroke:rgba(168,85,247,.2);stroke-width:3.5}
+  .timer-ring .fg-c{fill:none;stroke:var(--mid);stroke-width:3.5;stroke-linecap:round;
+    stroke-dasharray:100;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear,stroke .3s}
+  .timer-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:700;color:var(--soft)}
+
+  /* QUESTION CARD */
+  .q-card{background:var(--glass);border:1px solid var(--border);border-radius:26px;padding:38px 34px 30px;
+    backdrop-filter:blur(18px);box-shadow:0 20px 60px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.05) inset;
+    animation:slideU .45s ease both;margin-bottom:18px;transition:border-color .3s}
+  .q-card.danger{border-color:rgba(251,113,133,.5)}
+
+  .q-eyebrow{font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--mid);
+    margin-bottom:14px;display:flex;align-items:center;gap:10px}
+  .q-eyebrow::after{content:'';flex:1;height:1px;background:var(--border)}
+  .q-text{font-family:'DM Serif Display',serif;font-size:1.18rem;line-height:1.55;color:var(--cream);margin-bottom:26px}
+
+  /* OPTIONS */
+  .opts{display:flex;flex-direction:column;gap:10px}
+  .opt{display:flex;align-items:center;gap:14px;padding:13px 17px;border:1px solid var(--border);border-radius:13px;
+    cursor:pointer;background:rgba(26,5,48,.5);transition:border-color .18s,background .18s,transform .18s;
+    position:relative;overflow:hidden}
+  .opt::after{content:'';position:absolute;inset:0;background:linear-gradient(120deg,rgba(168,85,247,.12),transparent 60%);
+    opacity:0;transition:opacity .18s}
+  .opt:hover:not(.locked){border-color:var(--mid);transform:translateX(5px)}
+  .opt:hover:not(.locked)::after{opacity:1}
+  .opt-key{width:33px;height:33px;border-radius:9px;flex-shrink:0;background:rgba(168,85,247,.12);
+    border:1px solid var(--border);display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:12px;color:var(--soft);transition:background .18s,color .18s,border-color .18s}
+  .opt-label{font-size:.92rem;line-height:1.5;flex:1}
+  .opt.hit{border-color:var(--correct);background:rgba(52,211,153,.08);animation:pulseG .4s ease}
+  .opt.hit .opt-key{background:var(--correct);border-color:var(--correct);color:#000}
+  .opt.miss{border-color:var(--wrong);background:rgba(251,113,133,.08);animation:jolt .35s ease}
+  .opt.miss .opt-key{background:var(--wrong);border-color:var(--wrong);color:#000}
+  .opt.reveal .opt-key{background:rgba(52,211,153,.2);border-color:var(--correct);color:var(--correct)}
+  .opt.reveal{border-color:rgba(52,211,153,.45)}
+  .opt.locked{cursor:default;pointer-events:none}
+
+  /* EXPLANATION */
+  .expl{display:none;margin-top:18px;padding:15px 18px;border-left:3px solid var(--mid);
+    border-radius:0 13px 13px 0;background:rgba(124,58,237,.1);font-size:.87rem;line-height:1.75;
+    color:var(--pale);animation:slideU .35s ease both}
+  .expl.on{display:block}
+  .expl-tag{font-size:9px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--mid);margin-bottom:5px;display:block}
+
+  .timeout-msg{display:none;margin-top:12px;padding:11px 16px;border-radius:11px;
+    background:rgba(251,113,133,.1);border:1px solid rgba(251,113,133,.3);
+    font-size:.83rem;color:var(--wrong);text-align:center;animation:slideU .3s ease both}
+  .timeout-msg.on{display:block}
+
+  /* NEXT BTN */
+  .btn-next{display:none;width:100%;padding:17px;margin-top:14px;
+    background:linear-gradient(135deg,var(--core),var(--mid));border:none;border-radius:15px;
+    color:#fff;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;
+    transition:transform .18s,box-shadow .18s;box-shadow:0 6px 28px rgba(124,58,237,.45)}
+  .btn-next:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(124,58,237,.65)}
+  .btn-next.on{display:block;animation:slideU .3s ease both}
+
+  /* RESULT */
+  .result{display:none;text-align:center;animation:slideU .6s ease both}
+  .result.on{display:block}
+  .orb-wrap{position:relative;width:168px;height:168px;margin:0 auto 30px}
+  .orb-ring{position:absolute;inset:0;border-radius:50%;border:2px solid var(--border);animation:spinSlow 8s linear infinite}
+  .orb-ring::before{content:'';position:absolute;top:-2px;left:50%;width:8px;height:8px;border-radius:50%;
+    background:var(--mid);transform:translateX(-50%);box-shadow:0 0 12px var(--mid)}
+  .orb-core{position:absolute;inset:12px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,rgba(168,85,247,.4),rgba(26,5,48,.9));
+    border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;
+    box-shadow:0 0 60px rgba(124,58,237,.3) inset;animation:popIn .6s cubic-bezier(.34,1.56,.64,1) .15s both}
+  .orb-num{font-family:'DM Serif Display',serif;font-size:3rem;line-height:1;
+    background:linear-gradient(135deg,#fff,var(--soft));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .orb-denom{font-size:.8rem;color:rgba(216,180,254,.5);font-weight:500}
+  .res-title{font-family:'DM Serif Display',serif;font-size:2rem;margin-bottom:8px;
+    background:linear-gradient(135deg,#fff,var(--soft));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .res-msg{font-size:.93rem;color:rgba(243,232,255,.6);line-height:1.7;margin-bottom:32px}
+  .res-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:32px}
+  .res-card{background:var(--glass);border:1px solid var(--border);border-radius:15px;padding:18px 12px}
+  .res-val{font-family:'DM Serif Display',serif;font-size:1.85rem;margin-bottom:4px}
+  .res-lbl{font-size:.7rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:rgba(243,232,255,.4)}
+  .btn-restart{padding:16px 48px;background:linear-gradient(135deg,var(--core),var(--mid));border:none;
+    border-radius:15px;color:#fff;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;
+    box-shadow:0 6px 28px rgba(124,58,237,.45);transition:transform .18s,box-shadow .18s}
+  .btn-restart:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(124,58,237,.65)}
+
+  /* PARTICIPANTS PANEL */
+  .panel-toggle{width:100%;margin-top:24px;padding:14px 22px;background:var(--glass);border:1px solid var(--border);
+    border-radius:15px;color:var(--soft);font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:600;
+    cursor:pointer;display:flex;align-items:center;justify-content:space-between;transition:background .2s}
+  .panel-toggle:hover{background:rgba(124,58,237,.15)}
+  .panel-toggle .arr{transition:transform .3s;font-size:.75rem}
+  .panel-toggle.open .arr{transform:rotate(180deg)}
+  .p-panel{display:none;margin-top:4px;background:var(--glass);border:1px solid var(--border);
+    border-radius:16px;overflow:hidden}
+  .p-panel.on{display:block;animation:slideU .3s ease both}
+  .p-panel-hdr{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+  .p-panel-title{font-size:.8rem;font-weight:700;color:var(--soft);letter-spacing:.5px}
+  .p-count-badge{font-size:.72rem;background:rgba(168,85,247,.2);border:1px solid var(--border);
+    padding:3px 10px;border-radius:100px;color:var(--mid);font-weight:600}
+  .p-list{max-height:300px;overflow-y:auto;padding:7px}
+  .p-list::-webkit-scrollbar{width:4px}
+  .p-list::-webkit-scrollbar-thumb{background:rgba(168,85,247,.3);border-radius:100px}
+  .p-row{display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:11px;transition:background .15s;margin-bottom:2px}
+  .p-row:hover{background:rgba(168,85,247,.08)}
+  .p-rank{width:22px;font-size:.73rem;font-weight:700;color:rgba(216,180,254,.35);text-align:center;flex-shrink:0}
+  .gold{color:#FBBF24}.silver{color:#94A3B8}.bronze{color:#CD7F32}
+  .p-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--core),var(--mid));
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;color:#fff;flex-shrink:0}
+  .p-inf{flex:1;min-width:0}
+  .p-name{font-weight:600;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .p-meta{font-size:.71rem;color:rgba(243,232,255,.38);margin-top:1px}
+  .p-sc{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--soft);flex-shrink:0}
+  .p-sc .pts{font-size:.68rem;font-family:'DM Sans',sans-serif;color:rgba(216,180,254,.35);margin-left:2px}
+  .p-badge{font-size:.66rem;padding:2px 7px;border-radius:100px;font-weight:600;margin-left:5px}
+  .badge-hi{background:rgba(52,211,153,.15);color:var(--correct);border:1px solid rgba(52,211,153,.25)}
+  .badge-md{background:rgba(251,191,36,.1);color:var(--warn);border:1px solid rgba(251,191,36,.2)}
+  .badge-lo{background:rgba(251,113,133,.1);color:var(--wrong);border:1px solid rgba(251,113,133,.2)}
+  .no-p{padding:28px;text-align:center;color:rgba(243,232,255,.3);font-size:.87rem}
+
+  /* START SCREEN */
+  .start-input{width:100%;padding:14px 18px;background:rgba(26,5,48,.6);border:1px solid var(--border);
+    border-radius:13px;color:var(--cream);font-family:'DM Sans',sans-serif;font-size:.97rem;outline:none;
+    transition:border-color .2s;margin-bottom:10px}
+  .start-input::placeholder{color:rgba(243,232,255,.28)}
+  .start-input:focus{border-color:var(--mid)}
+  .btn-start{width:100%;padding:16px;background:linear-gradient(135deg,var(--core),var(--mid));border:none;
+    border-radius:13px;color:#fff;font-family:'DM Sans',sans-serif;font-size:.98rem;font-weight:700;
+    cursor:pointer;transition:transform .18s,box-shadow .18s;box-shadow:0 6px 28px rgba(124,58,237,.4)}
+  .btn-start:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 36px rgba(124,58,237,.6)}
+  .btn-start:disabled{opacity:.38;cursor:not-allowed}
+
+  /* ADMIN OVERLAY */
+  .admin-ov{display:none;position:fixed;inset:0;z-index:999;background:var(--ink);overflow-y:auto}
+  .admin-ov.on{display:block}
+  .admin-wrap{max-width:680px;margin:0 auto;padding:40px 24px}
+
+  /* ANIMATIONS */
+  @keyframes slideD{from{opacity:0;transform:translateY(-22px)}to{opacity:1;transform:none}}
+  @keyframes slideU{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+  @keyframes popIn{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:scale(1)}}
+  @keyframes pulseG{0%,100%{box-shadow:0 0 0 0 rgba(52,211,153,.35)}50%{box-shadow:0 0 0 12px rgba(52,211,153,0)}}
+  @keyframes jolt{0%,100%{transform:translateX(0)}30%{transform:translateX(-7px)}70%{transform:translateX(7px)}}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+  @keyframes spinSlow{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+
+  @media(max-width:520px){
+    .q-card{padding:24px 16px 20px}
+    .res-grid{grid-template-columns:1fr 1fr}
+    .res-grid .res-card:last-child{grid-column:1/-1}
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-layer">
+  <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="g1" cx="20%" cy="20%"><stop offset="0%" stop-color="#7C3AED" stop-opacity=".28"/><stop offset="100%" stop-color="transparent"/></radialGradient>
+      <radialGradient id="g2" cx="80%" cy="75%"><stop offset="0%" stop-color="#A855F7" stop-opacity=".18"/><stop offset="100%" stop-color="transparent"/></radialGradient>
+      <radialGradient id="g3" cx="55%" cy="45%"><stop offset="0%" stop-color="#4C1D95" stop-opacity=".35"/><stop offset="100%" stop-color="transparent"/></radialGradient>
+    </defs>
+    <rect width="1200" height="800" fill="url(#g3)"/>
+    <ellipse cx="240" cy="160" rx="520" ry="380" fill="url(#g1)"/>
+    <ellipse cx="960" cy="600" rx="440" ry="320" fill="url(#g2)"/>
+  </svg>
+</div>
+<div class="grain"></div>
+
+<div class="wrap">
+
+  <!-- HEADER -->
+  <div class="hdr">
+    <div class="hdr-chip"><span></span>2-kurs · Psixologiya · 10 savol · ⏱ 30 son</div>
+    <h1>Umumiy<br>Psixologiya</h1>
+    <p class="hdr-sub">Har bir to'g'ri javob — 10 ball &nbsp;·&nbsp; Jami 100 ball</p>
+    <div class="author-badge" id="authorBadge" title="Muallif panelini ochish uchun 3x bosing">
+      <div class="av">MM</div>
+      <div class="inf">
+        <div class="aname">Maxmudova Madina</div>
+        <div class="arole">Test muallifi · Psixologiya fani</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- START SCREEN -->
+  <div id="startScreen">
+    <div class="q-card">
+      <div class="q-eyebrow">Testni boshlash</div>
+      <div class="q-text" style="margin-bottom:22px">Ismingizni kiriting va testni boshlang.<br>Har bir savolga <strong style="color:var(--soft)">30 soniya</strong> beriladi.</div>
+      <input class="start-input" id="studentName" type="text" placeholder="Ism Familya (masalan: Alisher Karimov)" maxlength="50" oninput="checkName()" onkeydown="if(event.key==='Enter')startQuiz()">
+      <button class="btn-start" id="btnStart" onclick="startQuiz()" disabled>Testni boshlash →</button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz" style="display:none">
+    <div class="prog-wrap">
+      <div class="prog-track"><div class="prog-fill" id="pf" style="width:10%"></div></div>
+      <div class="prog-info">
+        <span id="qc">Savol 1 / 10</span>
+        <div class="timer-wrap">
+          <div class="timer-ring">
+            <svg viewBox="0 0 36 36">
+              <circle class="bg-c" cx="18" cy="18" r="15.9"/>
+              <circle class="fg-c" id="timerArc" cx="18" cy="18" r="15.9"/>
+            </svg>
+            <div class="timer-num" id="timerNum">30</div>
+          </div>
+        </div>
+        <span id="sl">Ball: 0</span>
+      </div>
+    </div>
+
+    <div class="q-card" id="qcard">
+      <div class="q-eyebrow" id="qnum">SAVOL 01</div>
+      <div class="q-text"   id="qtext"></div>
+      <div class="opts"     id="opts"></div>
+      <div class="timeout-msg" id="timeoutMsg">⏰ Vaqt tugadi! To'g'ri javob yashil bilan ko'rsatildi.</div>
+      <div class="expl" id="expl"><span class="expl-tag">💡 Izoh</span><span id="explBody"></span></div>
+    </div>
+    <button class="btn-next" id="btnNext" onclick="nextQ()">Keyingi savol →</button>
+  </div>
+
+  <!-- RESULT -->
+  <div class="result" id="result">
+    <div class="orb-wrap">
+      <div class="orb-ring"></div>
+      <div class="orb-core">
+        <div class="orb-num" id="rScore">0</div>
+        <div class="orb-denom">/ 100</div>
+      </div>
+    </div>
+    <div class="res-title" id="rTitle">Natija</div>
+    <div class="res-msg"   id="rMsg"></div>
+    <div class="res-grid">
+      <div class="res-card"><div class="res-val" id="rC" style="color:var(--correct)">0</div><div class="res-lbl">To'g'ri</div></div>
+      <div class="res-card"><div class="res-val" id="rW" style="color:var(--wrong)">0</div><div class="res-lbl">Noto'g'ri</div></div>
+      <div class="res-card"><div class="res-val" id="rP" style="color:var(--soft)">0%</div><div class="res-lbl">Foiz</div></div>
+    </div>
+    <button class="btn-restart" onclick="restart()">🔄 Qayta urinish</button>
+
+    <!-- Participants toggle -->
+    <button class="panel-toggle" id="panelBtn" onclick="togglePanel()">
+      <span>👥 Kimlar ishtirok etdi — natijalar ro'yxati</span>
+      <span class="arr">▼</span>
+    </button>
+    <div class="p-panel" id="pPanel">
+      <div class="p-panel-hdr">
+        <span class="p-panel-title">ISHTIROKCHILAR NATIJALARI</span>
+        <span class="p-count-badge" id="pCount">0 kishi</span>
+      </div>
+      <div class="p-list" id="pList"></div>
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+<!-- ADMIN OVERLAY -->
+<div class="admin-ov" id="adminOv">
+  <div class="admin-wrap">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px">
+      <div>
+        <div style="font-size:.72rem;color:var(--mid);font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px">📊 Muallif paneli</div>
+        <div style="font-family:'DM Serif Display',serif;font-size:1.7rem;background:linear-gradient(135deg,#fff,var(--soft));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Maxmudova Madina</div>
+      </div>
+      <button onclick="closeAdmin()" style="padding:9px 16px;background:var(--glass);border:1px solid var(--border);border-radius:11px;color:var(--soft);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.82rem">✕ Yopish</button>
+    </div>
+    <div id="adminStats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:20px"></div>
+    <div style="background:var(--glass);border:1px solid var(--border);border-radius:16px;overflow:hidden">
+      <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:.78rem;font-weight:700;color:var(--soft);letter-spacing:.5px">BARCHA ISHTIROKCHILAR</span>
+        <button onclick="clearAll()" style="font-size:.72rem;color:var(--wrong);background:rgba(251,113,133,.1);border:1px solid rgba(251,113,133,.2);border-radius:8px;padding:4px 11px;cursor:pointer;font-family:'DM Sans',sans-serif">🗑 Tozalash</button>
+      </div>
+      <div id="adminList" style="max-height:460px;overflow-y:auto;padding:7px"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── STORAGE ── */
+const KEY='psych_quiz_v2';
+const getR=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return[]}};
+const saveR=e=>{const a=getR();a.push(e);try{localStorage.setItem(KEY,JSON.stringify(a))}catch{}};
+
+/* ── QUESTIONS ── */
+const QS=[
+  {q:"Psixologiya fani nima bilan shug'ullanadi?",
+   opts:["Inson tanasi va organlarini o'rganadi","Inson psixikasi, xulq-atvori va ruhiy jarayonlarini o'rganadi","Jamiyatdagi ijtimoiy munosabatlarni o'rganadi","Tirik organizmlarning biologik xususiyatlarini o'rganadi"],
+   c:1,e:"Psixologiya (yunoncha: psyche — ruh, logos — ta'limot) inson psixikasini, ichki ruhiy jarayonlarni (tafakkur, his-tuyg'u, xotira, idrok) va xulq-atvorni ilmiy usullar yordamida o'rganadi."},
+  {q:"Sezgi (sensation) va idrok (perception) o'rtasidagi asosiy farq nima?",
+   opts:["Sezgi — miyaning, idrok — organlarning funksiyasidir","Sezgi alohida xossalarni aks ettiradi, idrok esa predmetni yaxlit holda anglaydi","Ikkalasi bir xil jarayon, faqat terminologiya farq qiladi","Idrok sezgidan oldin yuzaga keladi"],
+   c:1,e:"Sezgi — predmetning alohida xususiyatlarini aks ettiruvchi eng sodda bilish jarayoni. Idrok esa sezgilar yig'indisi asosida predmetni yaxlit, kompleks tarzda anglash jarayonidir."},
+  {q:"Diqqatning qaysi xususiyati bir vaqtda bir nechta ob'ektni qamrab olish qobiliyatini ifodalaydi?",
+   opts:["Diqqatning barqarorligi","Diqqatning ko'chuvchanligi","Diqqatning hajmi (ko'lami)","Diqqatning taqsimlanishi"],
+   c:2,e:"Diqqatning hajmi (ko'lami) — bir lahzada qamrab olish mumkin bo'lgan ob'ektlar soni. O'rtacha inson diqqatining hajmi 5–9 birlik (Miller qoidasi: 7±2)."},
+  {q:"Xotiraning qaysi turi ma'lumotni faqat bir necha soniya saqlab qoladi?",
+   opts:["Uzoq muddatli xotira","Operativ (ish) xotira","Qisqa muddatli xotira","Hissiy xotira"],
+   c:2,e:"Qisqa muddatli xotira (short-term memory) ma'lumotni taxminan 15–30 soniya davomida saqlaydi va hajmi cheklangan (7±2 birlik)."},
+  {q:"Tafakkurning qaysi shaklida bir nechta aniq holatdan umumiy xulosa chiqariladi?",
+   opts:["Deduksiya","Induksiya","Analogiya","Analiz"],
+   c:1,e:"Induksiya — xususiydan umumiyga yo'naltirilgan fikrlash usuli. Ya'ni bir nechta aniq misollarni kuzatib, umumiy qonuniyat chiqariladi."},
+  {q:"A. Maslouning ehtiyojlar ierarxiyasida eng yuqori pog'onada qaysi ehtiyoj joylashgan?",
+   opts:["Xavfsizlik ehtiyoji","Ijtimoiy tegishlilik ehtiyoji","O'zini namoyon etish (o'z-o'zini amalga oshirish) ehtiyoji","Hurmat ko'rish ehtiyoji"],
+   c:2,e:"Maslou (1943) piramidasining eng yuqori pog'onasi — o'z salohiyatini to'liq ro'yobga chiqarish, shaxsiy o'sish va ma'noli hayot ehtiyoji (self-actualization)."},
+  {q:"Temperamentning qaysi turi kuchli, muvozanatsiz va harakatchan nerv sistemasiga ega bo'ladi?",
+   opts:["Sangvinik","Flegmatik","Melanxolik","Xolerik"],
+   c:3,e:"I. P. Pavlov tasnifi bo'yicha xolerik: nerv sistemasi kuchli, muvozanatsiz (qo'zg'alish tormozlanishdan ustun) va harakatchan. Tez qo'zg'aluvchi, intiluvchi shaxslar."},
+  {q:"Klassik kondistsionlash (shartli refleks) nazariyasini kim ishlab chiqqan?",
+   opts:["Zigmund Freyd","Ivar Petrovich Pavlov","B. F. Skinner","Lev Vigotskiy"],
+   c:1,e:"I. P. Pavlov it tajribalarida shartli refleks nazariyasini yaratdi. Shartli va shartsiz qo'zg'atuvchini birga takrorlash orqali yangi refleks hosil qilinadi."},
+  {q:"His-tuyg'u va emotsiyalar o'rtasidagi asosiy farq nimada?",
+   opts:["His-tuyg'u qisqa muddatli, emotsiya uzoq muddatli kechimdir","Emotsiya qisqa va intensiv, his-tuyg'u esa barqaror va munosabat ifodalaydi","His-tuyg'u faqat biologik, emotsiya faqat ijtimoiy xarakterga ega","Ular o'rtasida hech qanday farq yo'q"],
+   c:1,e:"Emotsiya — qisqa muddatli, intensiv kechinma (qo'rquv, quvonch, g'azab). His-tuyg'u esa muayyan ob'ektga nisbatan barqaror, uzoq muddatli munosabat (sevgi, vatanparvarlik, do'stlik)."},
+  {q:"Psixologiyada 'frustratsiya' tushunchasi nimani anglatadi?",
+   opts:["Maqsadga erishganda yuzaga keladigan qoniqish holati","Maqsadga erishishga to'siq paydo bo'lganda kechadigan ruhiy zo'riqish holati","Uyqu buzilishi bilan bog'liq psixologik holat","Yangi bilim olish jarayoni"],
+   c:1,e:"Frustratsiya — ehtiyoj yoki maqsadga erishishga to'siq paydo bo'lganda yuzaga keladigan ruhiy zo'riqish, bezovtalik yoki salbiy emotsional holat."}
+];
+
+/* ── STATE ── */
+const TSEC=30;
+let cur=0,score=0,corr=0,wrong=0,answered=false,tInterval=null,tLeft=TSEC,sName='';
+let adminTaps=0,adminTimer=null;
+
+/* ── START ── */
+function checkName(){
+  document.getElementById('btnStart').disabled=document.getElementById('studentName').value.trim().length<2;
+}
+function startQuiz(){
+  sName=document.getElementById('studentName').value.trim();
+  if(!sName)return;
+  document.getElementById('startScreen').style.display='none';
+  document.getElementById('quiz').style.display='block';
+  load();
+}
+
+/* ── LOAD ── */
+function load(){
+  answered=false;
+  const q=QS[cur];
+  document.getElementById('qnum').textContent=`SAVOL ${String(cur+1).padStart(2,'0')}`;
+  document.getElementById('qc').textContent=`Savol ${cur+1} / 10`;
+  document.getElementById('sl').textContent=`Ball: ${score}`;
+  document.getElementById('pf').style.width=`${(cur+1)*10}%`;
+  document.getElementById('qtext').textContent=q.q;
+  document.getElementById('qcard').classList.remove('danger');
+  const ol=document.getElementById('opts');
+  ol.innerHTML='';
+  ['A','B','V','G'].forEach((L,i)=>{
+    const d=document.createElement('div');
+    d.className='opt';
+    d.innerHTML=`<div class="opt-key">${L}</div><div class="opt-label">${q.opts[i]}</div>`;
+    d.onclick=()=>pick(i);
+    ol.appendChild(d);
+  });
+  document.getElementById('timeoutMsg').className='timeout-msg';
+  document.getElementById('expl').className='expl';
+  document.getElementById('explBody').textContent='';
+  document.getElementById('btnNext').className='btn-next';
+  const c=document.getElementById('qcard');
+  c.style.animation='none';c.offsetHeight;c.style.animation='slideU .45s ease both';
+  startTimer();
+}
+
+/* ── TIMER ── */
+function startTimer(){
+  clearInterval(tInterval);tLeft=TSEC;updateTimer();
+  tInterval=setInterval(()=>{tLeft--;updateTimer();if(tLeft<=0){clearInterval(tInterval);onTimeout();}},1000);
+}
+function updateTimer(){
+  const pct=(tLeft/TSEC)*100;
+  const arc=document.getElementById('timerArc');
+  const num=document.getElementById('timerNum');
+  arc.style.strokeDashoffset=(100-pct);
+  num.textContent=tLeft;
+  if(tLeft<=10){arc.style.stroke='var(--wrong)';num.style.color='var(--wrong)';document.getElementById('qcard').classList.add('danger');}
+  else if(tLeft<=15){arc.style.stroke='var(--warn)';num.style.color='var(--warn)';}
+  else{arc.style.stroke='var(--mid)';num.style.color='var(--soft)';}
+}
+function onTimeout(){
+  if(answered)return;
+  answered=true;wrong++;
+  const q=QS[cur];
+  document.querySelectorAll('.opt').forEach(o=>o.classList.add('locked'));
+  document.querySelectorAll('.opt')[q.c].classList.add('reveal');
+  document.getElementById('timeoutMsg').className='timeout-msg on';
+  document.getElementById('explBody').textContent=q.e;
+  document.getElementById('expl').className='expl on';
+  const b=document.getElementById('btnNext');
+  b.textContent=cur<9?'Keyingi savol →':"Natijani ko'rish 🎯";
+  b.className='btn-next on';
+}
+
+/* ── PICK ── */
+function pick(i){
+  if(answered)return;answered=true;clearInterval(tInterval);
+  const q=QS[cur];
+  const opts=document.querySelectorAll('.opt');
+  opts.forEach(o=>o.classList.add('locked'));
+  if(i===q.c){opts[i].classList.add('hit');score+=10;corr++;}
+  else{opts[i].classList.add('miss');opts[q.c].classList.add('reveal');wrong++;}
+  document.getElementById('sl').textContent=`Ball: ${score}`;
+  document.getElementById('explBody').textContent=q.e;
+  document.getElementById('expl').className='expl on';
+  const b=document.getElementById('btnNext');
+  b.textContent=cur<9?'Keyingi savol →':"Natijani ko'rish 🎯";
+  b.className='btn-next on';
+}
+
+/* ── NEXT ── */
+function nextQ(){cur++;if(cur<10)load();else showResult();}
+
+/* ── RESULT ── */
+function showResult(){
+  clearInterval(tInterval);
+  document.getElementById('quiz').style.display='none';
+  document.getElementById('result').className='result on';
+  document.getElementById('rScore').textContent=score;
+  document.getElementById('rC').textContent=corr;
+  document.getElementById('rW').textContent=wrong;
+  document.getElementById('rP').textContent=score+'%';
+  const grades=['💪 Harakat qiling!','📚 O\'rtacha natija','🎯 Yaxshi natija!','⭐ Juda yaxshi!','🏆 A\'lo natija!'];
+  const msgs=['Psixologiya asoslarini qayta o\'rganish tavsiya etiladi.','Asosiy tushunchalar o\'zlashtirilgan. Chuqurroq o\'rganish kerak.','Psixologiya fanini yaxshi bilasiz. Bir necha mavzuni takrorlang.','Zo\'r! Psixologiyani chuqur o\'zlashtiryapsiz.','Mukammal! Umumiy psixologiyani a\'lo darajada bilasiz!'];
+  const idx=Math.min(Math.floor(score/20),4);
+  document.getElementById('rTitle').textContent=grades[idx];
+  document.getElementById('rMsg').textContent=msgs[idx];
+  saveR({name:sName,score,corr,wrong,date:new Date().toLocaleString('uz-UZ',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})});
+  renderPList();
+}
+
+/* ── PARTICIPANTS LIST ── */
+function av(name){return name.trim().split(' ').map(w=>w[0]||'').join('').toUpperCase().slice(0,2);}
+function badgeOf(s){return s>=70?['badge-hi',"A'lo"]:s>=40?['badge-md',"O'rtacha"]:['badge-lo','Past'];}
+function rowHTML(p,i){
+  const [bc,bt]=badgeOf(p.score);
+  const rics=['🥇','🥈','🥉'];
+  const rcs=['gold','silver','bronze'];
+  const rk=i<3?rics[i]:i+1; const rc=i<3?rcs[i]:'';
+  return`<div class="p-row"><div class="p-rank ${rc}">${rk}</div><div class="p-av">${av(p.name)}</div><div class="p-inf"><div class="p-name">${p.name}<span class="p-badge ${bc}">${bt}</span></div><div class="p-meta">${p.date} · ${p.corr}✓ ${p.wrong}✗</div></div><div class="p-sc">${p.score}<span class="pts">ball</span></div></div>`;
+}
+function renderPList(){
+  const arr=[...getR()].sort((a,b)=>b.score-a.score);
+  document.getElementById('pCount').textContent=arr.length+' kishi';
+  document.getElementById('pList').innerHTML=arr.length?arr.map(rowHTML).join(''):'<div class="no-p">Hali hech kim test yechmagan</div>';
+}
+function togglePanel(){
+  const p=document.getElementById('pPanel'),b=document.getElementById('panelBtn');
+  const o=p.classList.contains('on');
+  p.className=o?'p-panel':'p-panel on';
+  b.className=o?'panel-toggle':'panel-toggle open';
+  if(!o)renderPList();
+}
+
+/* ── ADMIN ── */
+function openAdmin(){document.getElementById('adminOv').className='admin-ov on';renderAdmin();}
+function closeAdmin(){document.getElementById('adminOv').className='admin-ov';}
+function clearAll(){if(confirm('Barcha natijalarni o\'chirishni tasdiqlaysizmi?')){localStorage.removeItem(KEY);renderAdmin();}}
+function renderAdmin(){
+  const arr=getR(),sorted=[...arr].sort((a,b)=>b.score-a.score);
+  const avg=arr.length?Math.round(arr.reduce((s,p)=>s+p.score,0)/arr.length):0;
+  const best=arr.length?Math.max(...arr.map(p=>p.score)):0;
+  const sc=(val,col,lbl)=>`<div style="background:var(--glass);border:1px solid var(--border);border-radius:13px;padding:16px 12px;text-align:center"><div style="font-family:'DM Serif Display',serif;font-size:1.75rem;color:${col}">${val}</div><div style="font-size:.7rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:rgba(243,232,255,.38);margin-top:4px">${lbl}</div></div>`;
+  document.getElementById('adminStats').innerHTML=sc(arr.length,'var(--soft)','Ishtirokchi')+sc(avg,'var(--correct)',"O'rt. ball")+sc(best,'var(--mid)','Eng yuqori');
+  document.getElementById('adminList').innerHTML=sorted.length?sorted.map(rowHTML).join(''):'<div style="padding:36px;text-align:center;color:rgba(243,232,255,.3);font-size:.87rem">Hali hech kim test yechmagan</div>';
+}
+
+/* ── RESTART ── */
+function restart(){
+  cur=0;score=0;corr=0;wrong=0;answered=false;clearInterval(tInterval);
+  document.getElementById('result').className='result';
+  document.getElementById('pPanel').className='p-panel';
+  document.getElementById('panelBtn').className='panel-toggle';
+  document.getElementById('startScreen').style.display='block';
+  document.getElementById('studentName').value='';
+  document.getElementById('btnStart').disabled=true;
+}
+
+/* ── AUTHOR BADGE → secret admin (3 taps) ── */
+document.getElementById('authorBadge').onclick=()=>{
+  adminTaps++;clearTimeout(adminTimer);
+  adminTimer=setTimeout(()=>adminTaps=0,1800);
+  if(adminTaps>=3){adminTaps=0;openAdmin();}
+};
+</script>
+</body>
+</html>
